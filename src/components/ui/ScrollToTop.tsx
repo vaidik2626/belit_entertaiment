@@ -11,12 +11,15 @@ const CIRC = 2 * Math.PI * R;
 
 /**
  * Floating "back to top" control. Appears once the visitor has scrolled past
- * the first screen; its ring fills with scroll progress. Uses the shared
+ * the first screen and steps aside over the footer (which has its own link);
+ * its ring fills with scroll progress. Uses the shared
  * smooth-scroll API, so it glides with Lenis on desktop and falls back to
  * native scrolling on touch / reduced motion.
  */
 export function ScrollToTop() {
-  const [visible, setVisible] = useState(false);
+  const [pastFold, setPastFold] = useState(false);
+  const [footerInView, setFooterInView] = useState(false);
+  const visible = pastFold && !footerInView;
   const ring = useRef<SVGCircleElement>(null);
   const { scrollTo } = useSmoothScroll();
 
@@ -28,7 +31,7 @@ export function ScrollToTop() {
       const progress = max > 0 ? Math.min(1, y / max) : 0;
       // Written straight to the DOM: no React render per scroll frame.
       ring.current?.setAttribute("stroke-dashoffset", String(CIRC * (1 - progress)));
-      setVisible(y > window.innerHeight * 0.9);
+      setPastFold(y > window.innerHeight * 0.9);
     };
     const onScroll = () => {
       cancelAnimationFrame(frame);
@@ -42,6 +45,15 @@ export function ScrollToTop() {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
     };
+  }, []);
+
+  // The footer has its own "Back to top" link and a CTA in this corner: step aside there.
+  useEffect(() => {
+    const footer = document.getElementById("site-footer");
+    if (!footer) return;
+    const io = new IntersectionObserver(([e]) => setFooterInView(e.isIntersecting), { rootMargin: "0px 0px -80px 0px" });
+    io.observe(footer);
+    return () => io.disconnect();
   }, []);
 
   const toTop = () => {

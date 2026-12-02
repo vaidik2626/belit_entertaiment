@@ -43,10 +43,10 @@ export function Services() {
   );
 
   return (
-    <section id="services" aria-labelledby="services-title" className="relative bg-ink pb-[clamp(6rem,4rem+8vw,12rem)]">
+    <section id="services" aria-labelledby="services-title" className="relative bg-ink pb-[clamp(5rem,3rem+6vw,9.5rem)]">
       <div className="container-x">
-        <div className="grid gap-8 border-t border-bone/10 pt-[clamp(4rem,3rem+5vw,8rem)] lg:grid-cols-12">
-          <p className="t-small text-ash lg:col-span-3">What we do</p>
+        <div className="grid gap-8 border-t border-bone/10 pt-[clamp(3.5rem,2.5rem+4vw,6.5rem)] lg:grid-cols-12">
+          <p className="t-small text-ash lg:col-span-3">{copy.services.label}</p>
           <Lines id="services-title" lines={copy.services.headline} className="t-h2 lg:col-span-9" indent="pl-[0.6em]" />
         </div>
 

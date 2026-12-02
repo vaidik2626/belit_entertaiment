@@ -22,7 +22,10 @@ import { MQ } from "@/lib/media";
  * Scroll-linked (desktop pointers only — skipped on touch devices):
  *   data-parallax="0.2"   element drifts vertically while its parent scrolls past
  *   data-progress         scales from 0 to 1 (Y) as its parent scrolls through view
+ *   data-progress-x       scales from 0 to 1 (X) as its parent scrolls through view
  *   data-expand           frame opens from an inset window to full bleed
+ *   data-drift-x="-8"     element slides in from an x offset (in %) as it enters
+ *   data-spin             element turns and grows into place as it enters
  *
  * Reveals use IntersectionObserver to start GSAP tweens: it reports
  * asynchronously, so setting up dozens of them never forces layout.
@@ -129,6 +132,43 @@ export function ScrollEffects() {
             scaleY: 1,
             ease: "none",
             scrollTrigger: { trigger: el.parentElement ?? el, start: "top 75%", end: "bottom 55%", scrub: true },
+          },
+        );
+      });
+
+      q("[data-progress-x]").forEach((el) => {
+        gsap.fromTo(
+          el,
+          { scaleX: 0 },
+          {
+            scaleX: 1,
+            ease: "none",
+            scrollTrigger: { trigger: el.parentElement ?? el, start: "top 80%", end: "top 35%", scrub: true },
+          },
+        );
+      });
+
+      q("[data-drift-x]").forEach((el) => {
+        gsap.fromTo(
+          el,
+          { xPercent: Number(el.dataset.driftX) || 0 },
+          {
+            xPercent: 0,
+            ease: "none",
+            scrollTrigger: { trigger: el, start: "top bottom", end: "center 55%", scrub: true },
+          },
+        );
+      });
+
+      q("[data-spin]").forEach((el) => {
+        gsap.fromTo(
+          el,
+          { rotate: -90, scale: 0.4 },
+          {
+            rotate: 0,
+            scale: 1,
+            ease: "none",
+            scrollTrigger: { trigger: el, start: "top bottom", end: "center 55%", scrub: true },
           },
         );
       });

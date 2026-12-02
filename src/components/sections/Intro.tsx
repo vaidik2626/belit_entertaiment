@@ -7,7 +7,7 @@ const { intro } = copy;
 
 export function Intro() {
   return (
-    <section id="about" aria-labelledby="about-title" className="relative bg-ink pb-[clamp(5rem,3rem+6vw,9rem)] pt-[clamp(6rem,4rem+10vw,14rem)]">
+    <section id="about" aria-labelledby="about-title" className="relative bg-ink pb-[clamp(4rem,2.5rem+5vw,7.5rem)] pt-[clamp(5rem,3rem+7vw,10rem)]">
       <div className="container-x grid gap-16 lg:grid-cols-12 lg:gap-8">
         <div className="lg:col-span-6 lg:pt-10">
           <Lines id="about-title" lines={intro.headline} className="t-h2" indent="pl-[0.6em]" />

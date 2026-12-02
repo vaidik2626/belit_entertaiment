@@ -1,94 +1,77 @@
 import { images } from "./images";
-import type { Talent } from "./types";
+import type { Talent, TalentWorld } from "./types";
 
 /**
- * TALENT ROSTER — PLACEHOLDER PROFILES
+ * TALENT ROSTER
  *
- * These entries are demo profiles. They do NOT represent real people
- * managed by BeLit Entertainment; the photographs are stock images.
- * Every placeholder is labelled on the site.
+ * Only approved, real profiles belong here. The list is empty on purpose:
+ * BeLit's site never presents fictional people as represented talent.
  *
- * To add a real profile: copy an entry, set `placeholder: false`, fill in
- * the approved name, category, copy, photograph and social links.
+ * While it's empty, the Talent section shows an editorial introduction to
+ * the kinds of talent BeLit works with (`talentWorlds` below). As soon as
+ * at least one profile with `placeholder: false` is added, the section
+ * switches to the filterable roster grid and each profile gets its own page
+ * at /talent/[slug].
+ *
+ * Template — copy, fill in with approved details, and add to the array:
+ *
+ *   {
+ *     slug: "firstname-lastname",          // unique, lowercase, used in the URL
+ *     name: "Firstname Lastname",
+ *     category: "Actors",                  // one of talentCategories in types.ts
+ *     summary: "One line shown on the card.",
+ *     bio: ["Paragraph one.", "Paragraph two."],
+ *     image: {
+ *       src: "/images/talent/firstname-lastname.jpg",
+ *       width: 1200, height: 1600,         // the file's real pixel size
+ *       alt: "Portrait of Firstname Lastname",
+ *       position: "50% 25%",               // optional focal point
+ *     },
+ *     instagram: "https://www.instagram.com/handle/",   // optional
+ *     links: [{ label: "IMDb", href: "https://…" }],    // optional
+ *     placeholder: false,
+ *   },
  */
-const placeholderBio = (role: string) => [
-  `This is a placeholder profile for a ${role}. The approved biography, career highlights and representation details will appear here once the talent and BeLit Entertainment sign off on them.`,
-  "Use this space for a short story about the talent's work, the audiences they reach and the kind of collaborations they are open to.",
-];
+export const talent: Talent[] = [];
 
-export const talent: Talent[] = [
+/** Profiles that are approved for publication. */
+export const roster = talent.filter((t) => !t.placeholder);
+
+export const getTalent = (slug: string) => roster.find((t) => t.slug === slug);
+
+/**
+ * Editorial introduction shown while the roster is unpublished.
+ * Images are illustrative atmosphere, not photographs of BeLit talent.
+ */
+export const talentWorlds: TalentWorld[] = [
   {
-    slug: "featured-actor-01",
-    name: "Featured Actor",
     category: "Actors",
-    summary: "Screen and stage roles. Approved profile coming soon.",
-    bio: placeholderBio("screen and stage actor"),
-    image: images.talent01,
-    placeholder: true,
+    intro: "Screen and stage talent, guided through roles, appearances and the partnerships that come with them.",
+    image: images.catActors,
   },
   {
-    slug: "featured-creator-01",
-    name: "Featured Creator",
-    category: "Digital Creators",
-    summary: "Lifestyle and fashion content. Approved profile coming soon.",
-    bio: placeholderBio("digital creator"),
-    image: images.talent03,
-    placeholder: true,
-  },
-  {
-    slug: "featured-musician-01",
-    name: "Featured Musician",
-    category: "Musicians",
-    summary: "Live and recorded music. Approved profile coming soon.",
-    bio: placeholderBio("musician"),
-    image: images.talent04,
-    placeholder: true,
-  },
-  {
-    slug: "featured-celebrity-01",
-    name: "Featured Personality",
     category: "Celebrities",
-    summary: "Appearances and endorsements. Approved profile coming soon.",
-    bio: placeholderBio("public personality"),
-    image: images.talent02,
-    placeholder: true,
+    intro: "Public personalities whose presence opens doors for brands, events and causes.",
+    image: images.catCelebrities,
   },
   {
-    slug: "featured-athlete-01",
-    name: "Featured Athlete",
-    category: "Sports Personalities",
-    summary: "Professional sport and endorsements. Approved profile coming soon.",
-    bio: placeholderBio("sports personality"),
-    image: images.talent05,
-    placeholder: true,
-  },
-  {
-    slug: "featured-performer-01",
-    name: "Featured Performer",
-    category: "Performers",
-    summary: "Live sets and stage appearances. Approved profile coming soon.",
-    bio: placeholderBio("live performer"),
-    image: images.talent06,
-    placeholder: true,
-  },
-  {
-    slug: "featured-actor-02",
-    name: "Featured Actor",
-    category: "Actors",
-    summary: "Film, web series and theatre. Approved profile coming soon.",
-    bio: placeholderBio("film and web-series actor"),
-    image: images.talent07,
-    placeholder: true,
-  },
-  {
-    slug: "featured-creator-02",
-    name: "Featured Creator",
     category: "Digital Creators",
-    summary: "Short-form video and storytelling. Approved profile coming soon.",
-    bio: placeholderBio("digital creator"),
-    image: images.talent08,
-    placeholder: true,
+    intro: "Creators with engaged communities, matched with brands that suit their voice.",
+    image: images.catCreators,
+  },
+  {
+    category: "Musicians",
+    intro: "Artists building careers through releases, live shows and the right collaborations.",
+    image: images.talent04,
+  },
+  {
+    category: "Sports Personalities",
+    intro: "Athletes whose discipline and following carry credibility on and off the field.",
+    image: images.talent05,
+  },
+  {
+    category: "Performers",
+    intro: "Live performers for stages, shows and special experiences.",
+    image: images.talent06,
   },
 ];
-
-export const getTalent = (slug: string) => talent.find((t) => t.slug === slug);

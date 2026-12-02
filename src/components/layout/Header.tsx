@@ -39,9 +39,9 @@ export function Header() {
   // Highlight the section currently in view (homepage only).
   useEffect(() => {
     if (!isHome) return;
-    const sections = nav
-      .map((n) => document.getElementById(n.id))
-      .filter((el): el is HTMLElement => Boolean(el));
+    // Watch every homepage section, so reading one that isn't in the menu
+    // (e.g. Live, Instagram) clears the highlight instead of leaving a stale one.
+    const sections = Array.from(document.querySelectorAll<HTMLElement>("#main section[id]"));
     const io = new IntersectionObserver(
       (entries) => {
         for (const e of entries) if (e.isIntersecting) setActive(e.target.id);

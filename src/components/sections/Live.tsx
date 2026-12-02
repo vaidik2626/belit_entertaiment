@@ -7,7 +7,7 @@ const live = copy.live;
 
 export function Live() {
   return (
-    <section id="live" aria-labelledby="live-title" className="relative bg-ink pb-[clamp(6rem,4rem+8vw,12rem)]">
+    <section id="live" aria-labelledby="live-title" className="relative bg-ink pb-[clamp(5rem,3rem+6vw,9.5rem)]">
       {/* Full-bleed frame that opens up as it scrolls in */}
       <div data-expand className="relative h-[88svh] min-h-[520px] overflow-hidden lg:h-[112vh]">
         <Photo image={live.image} sizes="100vw" parallax={0.22} />
@@ -30,7 +30,9 @@ export function Live() {
           <p className="max-w-[46ch] text-bone/60">
             Planning a concert, a show or an appearance? Tell us the date, the city and the audience, and we&apos;ll take it from there.
           </p>
-          <ButtonLink href={live.cta.href}>{live.cta.label}</ButtonLink>
+          <ButtonLink href={live.cta.href} inquiry={live.cta.inquiry}>
+            {live.cta.label}
+          </ButtonLink>
         </div>
       </div>
     </section>

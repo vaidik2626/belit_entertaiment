@@ -4,6 +4,7 @@ import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { Cursor } from "@/components/motion/Cursor";
 import { IntroProvider } from "@/components/motion/IntroProvider";
+import { PageTransition } from "@/components/motion/PageTransition";
 import { Preloader } from "@/components/motion/Preloader";
 import { SmoothScroll } from "@/components/motion/SmoothScroll";
 import { ScrollToTop } from "@/components/ui/ScrollToTop";
@@ -65,10 +66,10 @@ export const viewport: Viewport = {
   colorScheme: "dark",
 };
 
-/** Organization structured data — verified facts only. */
+/** Organization + WebSite structured data — verified facts only. */
 const organizationLd = {
-  "@context": "https://schema.org",
   "@type": "Organization",
+  "@id": `${site.url}/#organization`,
   name: site.name,
   url: site.url,
   description: site.description,
@@ -84,12 +85,35 @@ const organizationLd = {
   ...(site.phone ? { telephone: site.phone } : {}),
 };
 
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    organizationLd,
+    {
+      "@type": "WebSite",
+      "@id": `${site.url}/#website`,
+      url: site.url,
+      name: site.name,
+      inLanguage: "en-IN",
+      publisher: { "@id": `${site.url}/#organization` },
+    },
+  ],
+};
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en-IN" className={`${serif.variable} ${sans.variable}`} suppressHydrationWarning>
+    <html
+      lang="en-IN"
+      className={`${serif.variable} ${sans.variable}`}
+      suppressHydrationWarning
+    >
       <head>
         {/* Marks JS as available before paint, so entrance states can be pre-hidden without a flash. */}
-        <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: "document.documentElement.classList.add('js')",
+          }}
+        />
         <noscript>
           <style>{`.preloader{display:none!important}`}</style>
         </noscript>
@@ -106,19 +130,23 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </a>
         <SmoothScroll>
           <IntroProvider>
-            <Preloader />
-            <Header />
-            <main id="main" className="focus:outline-none">
-              {children}
-            </main>
-            <Footer />
-            <ScrollToTop />
-            <Cursor />
+            <PageTransition>
+              <Preloader />
+              <Header />
+              <main id="main" className="focus:outline-none">
+                {children}
+              </main>
+              <Footer />
+              <ScrollToTop />
+              <Cursor />
+            </PageTransition>
           </IntroProvider>
         </SmoothScroll>
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationLd).replace(/</g, "\\u003c") }}
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(structuredData).replace(/</g, "\\u003c"),
+          }}
         />
       </body>
     </html>

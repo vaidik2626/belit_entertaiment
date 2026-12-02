@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Magnetic } from "@/components/motion/Magnetic";
 import { SmartLink } from "./SmartLink";
+import type { InquiryType } from "@/content/copy";
 import { cn } from "@/lib/cn";
 
 type Variant = "solid" | "outline" | "dark";
@@ -35,9 +36,12 @@ export function ButtonLink({
   className,
   icon,
   onNavigate,
+  inquiry,
 }: {
   href: string;
   onNavigate?: () => void;
+  /** Pre-select this inquiry type in the contact form */
+  inquiry?: InquiryType;
   children: ReactNode;
   variant?: Variant;
   className?: string;
@@ -45,7 +49,7 @@ export function ButtonLink({
 }) {
   return (
     <Magnetic>
-      <SmartLink href={href} onNavigate={onNavigate} className={cn(base, variants[variant], className)} data-cursor="hover">
+      <SmartLink href={href} onNavigate={onNavigate} inquiry={inquiry} className={cn(base, variants[variant], className)} data-cursor="hover">
         <span className="btn-fill" aria-hidden="true" />
         <Label>{children}</Label>
         {icon}

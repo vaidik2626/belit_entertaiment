@@ -3,7 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, LoaderCircle } from "lucide-react";
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { useForm, useWatch, type FieldError, type UseFormRegisterReturn } from "react-hook-form";
 import { Button } from "@/components/ui/Button";
 import { InstagramIcon } from "@/components/ui/InstagramIcon";
@@ -18,6 +18,8 @@ import {
   type ContactResponse,
 } from "@/lib/contact-schema";
 import { cn } from "@/lib/cn";
+import { INQUIRY_EVENT, takePendingInquiry } from "@/lib/inquiry";
+import type { InquiryType } from "@/content/copy";
 
 type Status = "idle" | "sent" | "not_configured" | "rate_limited" | "failed";
 
@@ -29,6 +31,7 @@ export function Contact() {
     register,
     handleSubmit,
     setError,
+    setValue,
     reset,
     control,
     formState: { errors, isSubmitting },
@@ -39,6 +42,23 @@ export function Contact() {
   });
 
   const selectedType = useWatch({ control, name: "inquiryType" });
+
+  // CTAs elsewhere on the site can pre-select the inquiry type.
+  useEffect(() => {
+    const apply = (type: InquiryType | null) => {
+      if (type && (inquiryTypes as readonly string[]).includes(type)) {
+        setStatus("idle");
+        setValue("inquiryType", type, { shouldDirty: true });
+      }
+    };
+    apply(takePendingInquiry());
+    const onRequest = (e: Event) => {
+      apply((e as CustomEvent<InquiryType>).detail);
+      takePendingInquiry();
+    };
+    window.addEventListener(INQUIRY_EVENT, onRequest);
+    return () => window.removeEventListener(INQUIRY_EVENT, onRequest);
+  }, [setValue]);
 
   const onSubmit = async (data: ContactData) => {
     setStatus("idle");
@@ -71,7 +91,7 @@ export function Contact() {
   };
 
   return (
-    <section id="contact" aria-labelledby="contact-title" className="relative bg-charcoal py-[clamp(6rem,4rem+8vw,12rem)]">
+    <section id="contact" aria-labelledby="contact-title" className="relative bg-charcoal py-[clamp(5rem,3rem+6vw,9.5rem)]">
       <div className="container-x grid gap-16 lg:grid-cols-12 lg:gap-8">
         <div className="lg:col-span-5">
           <Lines id="contact-title" lines={copy.contact.headline} className="t-h2" indent="pl-[0.6em]" />

@@ -1,185 +1,134 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
 import { useRef } from "react";
 import { ButtonLink } from "@/components/ui/Button";
 import { Lines } from "@/components/ui/Lines";
 import { PlaceholderTag } from "@/components/ui/PlaceholderTag";
+import { SmartLink } from "@/components/ui/SmartLink";
 import { copy } from "@/content/copy";
 import { projects } from "@/content/projects";
 import type { Project } from "@/content/types";
-import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
-import { MQ, useMediaQuery } from "@/lib/media";
-import { cn } from "@/lib/cn";
+import { gsap, useGSAP } from "@/lib/gsap";
+import { MQ } from "@/lib/media";
 
-/** Art direction for the horizontal reel: frame height, ratio and vertical placement. */
-const reel = [
-  { h: "h-[54vh]", ratio: "aspect-[3/2]", place: "self-start mt-[16vh]" },
-  { h: "h-[64vh]", ratio: "aspect-[2/3]", place: "self-end mb-[6vh]" },
-  { h: "h-[46vh]", ratio: "aspect-[3/2]", place: "self-center" },
-  { h: "h-[60vh]", ratio: "aspect-[3/4]", place: "self-start mt-[12vh]" },
-  { h: "h-[50vh]", ratio: "aspect-[3/2]", place: "self-end mb-[10vh]" },
-  { h: "h-[56vh]", ratio: "aspect-[4/3]", place: "self-center" },
-];
-
-/** Art direction for the vertical stack (touch, small screens, reduced motion). */
-const stack = [
-  { ratio: "aspect-[4/3]", place: "md:w-[78%]" },
-  { ratio: "aspect-[4/5]", place: "md:ml-auto md:w-[56%]" },
-  { ratio: "aspect-[16/10]", place: "md:w-[70%] md:ml-[10%]" },
-  { ratio: "aspect-[4/5]", place: "md:w-[52%]" },
-  { ratio: "aspect-[3/2]", place: "md:ml-auto md:w-[74%]" },
-  { ratio: "aspect-[4/3]", place: "md:w-[64%] md:ml-[18%]" },
-];
-
+/**
+ * Selected work as a stack of case-study cards. On desktop each card pins
+ * (CSS sticky — no scroll-jacking) and the next one slides over it while
+ * the previous recedes. Touch devices get a plain vertical sequence.
+ */
 export function Work() {
-  const desktop = useMediaQuery(MQ.desktop);
-  const reduced = useMediaQuery(MQ.reduced);
-  const horizontal = desktop && !reduced;
-
-  const pinRef = useRef<HTMLDivElement>(null);
-  const trackRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLOListElement>(null);
 
   useGSAP(
     () => {
-      const pin = pinRef.current;
-      const track = trackRef.current;
-      if (!horizontal || !pin || !track) return;
-
-      const distance = () => track.scrollWidth - window.innerWidth;
-      const tween = gsap.to(track, {
-        x: () => -distance(),
-        ease: "none",
-        scrollTrigger: {
-          trigger: pin,
-          start: "top top",
-          end: () => `+=${distance()}`,
-          pin: true,
-          scrub: 1,
-          invalidateOnRefresh: true,
-          anticipatePin: 1,
-        },
+      const mm = gsap.matchMedia();
+      mm.add(`(prefers-reduced-motion: no-preference) and ${MQ.finePointer} and ${MQ.desktop}`, () => {
+        const items = gsap.utils.toArray<HTMLElement>("[data-stack-item]", listRef.current);
+        items.forEach((item, i) => {
+          const img = item.querySelector("[data-stack-img]");
+          if (img) {
+            gsap.fromTo(
+              img,
+              { scale: 1.2 },
+              { scale: 1, ease: "none", scrollTrigger: { trigger: item, start: "top bottom", end: "top 20%", scrub: true } },
+            );
+          }
+          const next = items[i + 1];
+          if (!next) return;
+          const recede = { trigger: next, start: "top bottom", end: "top 15%", scrub: true };
+          gsap.to(item.querySelector("[data-stack-card]"), { scale: 0.92, ease: "none", scrollTrigger: recede });
+          gsap.to(item.querySelector("[data-stack-shade]"), { opacity: 0.7, ease: "none", scrollTrigger: recede });
+        });
       });
-
-      gsap.utils.toArray<HTMLElement>("[data-reel-img]", pin).forEach((img) => {
-        gsap.fromTo(
-          img,
-          { xPercent: -7 },
-          {
-            xPercent: 7,
-            ease: "none",
-            scrollTrigger: {
-              trigger: img.parentElement,
-              containerAnimation: tween,
-              start: "left right",
-              end: "right left",
-              scrub: true,
-            },
-          },
-        );
-      });
-
-      gsap.fromTo(
-        "[data-reel-progress]",
-        { scaleX: 0 },
-        { scaleX: 1, ease: "none", scrollTrigger: { trigger: pin, start: "top top", end: () => `+=${distance()}`, scrub: true } },
-      );
-
-      ScrollTrigger.sort();
-      ScrollTrigger.refresh();
+      return () => mm.revert();
     },
-    { dependencies: [horizontal], scope: pinRef, revertOnUpdate: true },
+    { scope: listRef },
   );
 
   const hasPlaceholders = projects.some((p) => p.placeholder);
 
   return (
-    <section id="work" aria-labelledby="work-title" className="relative bg-ink">
-      <div ref={pinRef} className={cn("relative", horizontal ? "h-screen overflow-hidden" : "py-[clamp(6rem,4rem+8vw,12rem)]")}>
-        <div
-          ref={trackRef}
-          className={cn(
-            horizontal
-              ? "flex h-full w-max items-stretch gap-[6vw] pl-[clamp(1.25rem,0.5rem+3.2vw,4rem)] pr-[8vw] will-change-transform"
-              : "container-x flex flex-col gap-20 md:gap-28",
-          )}
-        >
-          {/* Opening panel */}
-          <div className={cn("flex flex-col justify-center", horizontal ? "w-[34vw] shrink-0" : "max-w-3xl")}>
-            <Lines id="work-title" lines={copy.work.headline} className="t-h1" indent="pl-[0.8em]" />
-            <p className="t-lead mt-8 max-w-[36ch] text-bone/70">{copy.work.body}</p>
-            {hasPlaceholders && <p className="mt-4 max-w-[40ch] t-small text-ash">{copy.work.placeholderNote}</p>}
-            {horizontal && (
-              <p className="mt-12 flex items-center gap-3 t-small text-bone/55" aria-hidden="true">
-                <span className="h-px w-10 bg-bone/30" />
-                Keep scrolling
-              </p>
-            )}
-          </div>
-
-          {projects.map((p, i) => (
-            <ProjectFrame key={p.slug} p={p} i={i} horizontal={horizontal} />
-          ))}
-
-          {/* Closing panel */}
-          <div className={cn("flex flex-col justify-center", horizontal ? "w-[30vw] shrink-0" : "border-t border-bone/10 pt-14")}>
-            <p className="t-h3 max-w-[16ch]">Your project could be the next one here.</p>
-            <div className="mt-8">
-              <ButtonLink href="/#contact">Start a Conversation</ButtonLink>
+    <section id="work" aria-labelledby="work-title" className="relative bg-ink py-[clamp(5rem,3rem+6vw,9.5rem)]">
+      <div className="container-x">
+        <div className="grid gap-8 lg:grid-cols-12">
+          <p className="t-small text-ash lg:col-span-3">{copy.work.label}</p>
+          <div className="lg:col-span-9">
+            <Lines id="work-title" lines={copy.work.headline} className="t-display" indent="pl-[0.8em]" />
+            <div data-reveal="fade" className="mt-10 grid gap-4 md:grid-cols-9">
+              <p className="t-lead max-w-[38ch] text-bone/75 md:col-span-5">{copy.work.body}</p>
+              {hasPlaceholders && <p className="t-small max-w-[40ch] text-ash md:col-span-4">{copy.work.placeholderNote}</p>}
             </div>
           </div>
         </div>
 
-        {horizontal && (
-          <div className="absolute inset-x-[clamp(1.25rem,0.5rem+3.2vw,4rem)] bottom-8 h-px bg-bone/10" aria-hidden="true">
-            <div data-reel-progress className="h-full origin-left bg-champagne" />
-          </div>
-        )}
+        <ol ref={listRef} className="mt-16 space-y-20 md:mt-24 lg:space-y-0">
+          {projects.map((p, i) => (
+            <li key={p.slug} data-stack-item className="lg:sticky lg:top-24 lg:h-[calc(100svh-8rem)] lg:max-h-[860px] lg:min-h-[540px] lg:pb-10">
+              <ProjectCard p={p} index={i} total={projects.length} />
+            </li>
+          ))}
+        </ol>
+
+        <div className="mt-20 flex flex-col gap-8 border-t border-bone/10 pt-12 md:mt-28 md:flex-row md:items-end md:justify-between">
+          <p className="t-h3 max-w-[18ch]">Your project could be the next one here.</p>
+          <ButtonLink href="/#contact">Start a Conversation</ButtonLink>
+        </div>
       </div>
     </section>
   );
 }
 
-function ProjectFrame({ p, i, horizontal }: { p: Project; i: number; horizontal: boolean }) {
-  const r = reel[i % reel.length];
-  const s = stack[i % stack.length];
-  const index = String(i + 1).padStart(2, "0");
-
+function ProjectCard({ p, index, total }: { p: Project; index: number; total: number }) {
+  const n = (v: number) => String(v).padStart(2, "0");
   return (
-    <article className={cn("group relative shrink-0", horizontal ? cn("flex flex-col", r.place) : s.place)}>
-      <div
-        data-reveal={horizontal ? undefined : "image"}
-        className={cn("relative overflow-hidden bg-charcoal", horizontal ? cn(r.h, r.ratio) : s.ratio)}
-      >
-        <div data-reel-img className={cn("absolute inset-y-0", horizontal ? "-inset-x-[9%]" : "inset-x-0")}>
+    <article
+      data-stack-card
+      className="group relative grid h-full origin-top gap-6 border-t border-bone/15 bg-ink pt-6 lg:grid-cols-12 lg:gap-10 lg:pt-8"
+    >
+      <div data-reveal="image" className="relative aspect-[4/3] overflow-hidden bg-charcoal lg:col-span-7 lg:aspect-auto lg:h-full">
+        <div data-stack-img className="absolute inset-0">
           <Image
             src={p.hero.src}
-            alt={p.placeholder ? `Placeholder image: ${p.hero.alt}` : p.hero.alt}
+            alt={p.placeholder ? `Demonstration image: ${p.hero.alt}` : p.hero.alt}
             fill
-            sizes={horizontal ? "60vw" : "(min-width: 768px) 78vw, 100vw"}
-            className="grade object-cover group-hover:scale-[1.04] group-hover:[filter:saturate(1)_contrast(1.04)_brightness(1)]"
+            sizes="(min-width: 1024px) 58vw, 100vw"
+            className="grade object-cover group-hover:[filter:saturate(1)_contrast(1.04)_brightness(1)]"
             style={{ objectPosition: p.hero.position }}
           />
         </div>
-        {p.placeholder && <PlaceholderTag className="absolute left-3 top-3" />}
+        {p.placeholder && <PlaceholderTag className="absolute left-3 top-3">Demonstration</PlaceholderTag>}
       </div>
 
-      <div className="mt-5 flex items-start gap-5">
-        <span className="pt-1.5 font-sans text-xs tabular-nums text-ash">{index}</span>
-        <div>
-          <h3 className="font-serif text-[clamp(1.5rem,1.2rem+1vw,2.25rem)] leading-tight tracking-[-0.02em]">
-            <Link href={`/work/${p.slug}`} data-cursor="View" className="after:absolute after:inset-0 after:content-['']">
-              {p.title}
-            </Link>
-          </h3>
-          <p className="mt-1 t-small text-bone/55">
-            {p.category}
-            <span className="mx-2 text-bone/55" aria-hidden="true">/</span>
-            {p.year}
-          </p>
-        </div>
+      <div className="flex flex-col lg:col-span-5 lg:py-2">
+        <p className="font-sans text-xs tabular-nums text-ash">
+          {n(index + 1)} <span className="text-bone/55">/ {n(total)}</span>
+        </p>
+        <p className="mt-6 t-small text-champagne lg:mt-auto">{p.category}</p>
+        <h3 className="t-h2 mt-2">
+          <SmartLink href={`/work/${p.slug}`} data-cursor="View" className="after:absolute after:inset-0 after:content-['']">
+            {p.title}
+          </SmartLink>
+        </h3>
+        <dl className="mt-6 grid grid-cols-2 gap-4 border-t border-bone/10 pt-5 text-[0.9375rem]">
+          <div>
+            <dt className="t-small text-ash">Brand / artist</dt>
+            <dd className="mt-1 text-bone/85">{p.client}</dd>
+          </div>
+          <div>
+            <dt className="t-small text-ash">Year</dt>
+            <dd className="mt-1 text-bone/85">{p.year}</dd>
+          </div>
+        </dl>
+        <p className="mt-6 max-w-[38ch] text-bone/70">{p.summary}</p>
+        <p className="mt-8 flex items-center gap-2 text-[0.9375rem] font-semibold lg:mb-auto">
+          <span className="link-line pb-0.5 group-hover:[background-size:100%_1px]">View case study</span>
+          <ArrowUpRight size={16} strokeWidth={1.8} aria-hidden="true" className="transition-transform duration-500 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+        </p>
       </div>
+
+      <div data-stack-shade aria-hidden="true" className="pointer-events-none absolute inset-0 bg-ink opacity-0" />
     </article>
   );
 }

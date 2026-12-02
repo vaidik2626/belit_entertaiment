@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
+import { SmartLink } from "@/components/ui/SmartLink";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { ScrollEffects } from "@/components/motion/ScrollEffects";
 import { ButtonLink } from "@/components/ui/Button";
 import { Lines } from "@/components/ui/Lines";
+import { Gallery } from "@/components/ui/Gallery";
 import { Photo } from "@/components/ui/Photo";
 import { PlaceholderTag } from "@/components/ui/PlaceholderTag";
 import { getProject, projects } from "@/content/projects";
-import { cn } from "@/lib/cn";
 
 export function generateStaticParams() {
   return projects.map((p) => ({ slug: p.slug }));
@@ -67,27 +67,31 @@ async function ProjectDetail({
     <article>
       {/* Cover */}
       <header className="relative flex h-[92svh] min-h-[560px] items-end overflow-hidden">
-        <div data-reveal="image" className="absolute inset-0">
+        <div className="absolute inset-0">
           <Photo image={p.hero} sizes="100vw" priority />
         </div>
         <div className="absolute inset-0 bg-[linear-gradient(to_top,#080808_0%,rgb(8_8_8/0.5)_45%,rgb(8_8_8/0.45)_100%)]" />
         <div className="container-x relative pb-12 md:pb-16">
-          <Link
+          <SmartLink
             href="/#work"
             className="link-line mb-10 inline-flex items-center gap-2 pb-0.5 t-small text-bone/70 hover:text-bone"
           >
             <ArrowLeft size={14} aria-hidden="true" /> All work
-          </Link>
+          </SmartLink>
           {p.placeholder && (
             <div className="mb-6">
-              <PlaceholderTag>Placeholder case study</PlaceholderTag>
+              <PlaceholderTag>Demonstration case study</PlaceholderTag>
             </div>
           )}
           <Lines as="h1" lines={[p.title]} className="t-display max-w-[14ch]" />
-          <dl className="mt-10 grid max-w-xl grid-cols-2 gap-6 border-t border-bone/15 pt-6">
+          <dl className="mt-10 grid max-w-3xl gap-6 border-t border-bone/15 pt-6 sm:grid-cols-3">
             <div>
               <dt className="t-small text-ash">Category</dt>
               <dd className="mt-1">{p.category}</dd>
+            </div>
+            <div>
+              <dt className="t-small text-ash">Brand / artist</dt>
+              <dd className="mt-1">{p.client}</dd>
             </div>
             <div>
               <dt className="t-small text-ash">Year</dt>
@@ -131,27 +135,14 @@ async function ProjectDetail({
       {/* Gallery */}
       <section
         aria-label="Gallery"
-        className="container-x grid gap-3 pb-[clamp(5rem,3rem+6vw,10rem)] md:grid-cols-12 md:gap-4"
+        className="container-x pb-[clamp(5rem,3rem+6vw,10rem)]"
       >
-        {p.gallery.map((img, k) => (
-          <figure
-            key={img.src + k}
-            data-reveal="image"
-            className={cn(
-              "relative overflow-hidden bg-charcoal",
-              k === 0 && "aspect-[4/3] md:col-span-7",
-              k === 1 && "aspect-[4/5] md:col-span-5 md:mt-24",
-              k >= 2 && "aspect-[21/9] md:col-span-10 md:col-start-2",
-            )}
-          >
-            <Photo image={img} sizes="(min-width: 768px) 60vw, 100vw" />
-          </figure>
-        ))}
+        <Gallery images={p.gallery} title={p.title} demo={p.placeholder} />
       </section>
 
       {/* Next */}
       <section className="border-t border-bone/10">
-        <Link
+        <SmartLink
           href={`/work/${next.slug}`}
           data-cursor="Next"
           className="group container-x grid items-center gap-8 py-16 md:grid-cols-12 md:py-24"
@@ -172,12 +163,14 @@ async function ProjectDetail({
               style={{ objectPosition: next.hero.position }}
             />
           </div>
-        </Link>
+        </SmartLink>
         <div className="container-x flex flex-wrap items-center justify-between gap-6 border-t border-bone/10 py-12">
           <p className="max-w-[40ch] text-bone/65">
             Have a campaign, show or collaboration in mind?
           </p>
-          <ButtonLink href="/#contact">Start a Conversation</ButtonLink>
+          <ButtonLink href="/#contact" inquiry="Brand Collaboration">
+            Start a Conversation
+          </ButtonLink>
         </div>
       </section>
       <ScrollEffects />

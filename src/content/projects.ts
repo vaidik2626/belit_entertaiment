@@ -2,10 +2,11 @@ import { images } from "./images";
 import type { Project } from "./types";
 
 /**
- * SELECTED WORK — PLACEHOLDER PROJECTS
+ * SELECTED WORK — DEMONSTRATION CASE STUDIES
  *
- * These are layout placeholders, not completed BeLit projects. Each one is
- * labelled on the site. Replace with real case studies (title, year, copy,
+ * These are layout demonstrations, not completed BeLit projects. Each one is
+ * labelled "Demonstration" on the site and kept out of search engines.
+ * Replace with real case studies (title, brand or artist, year, copy,
  * approved photography, optional video) and set `placeholder: false`.
  */
 const pending = "Year to be confirmed";
@@ -15,10 +16,11 @@ export const projects: Project[] = [
     slug: "brand-campaign",
     title: "Brand Campaign",
     category: "Brand Campaigns",
+    client: "Brand to be confirmed",
     year: pending,
-    summary: "A slot for a talent-led brand campaign case study.",
+    summary: "A talent-led campaign, from the first brief to launch day.",
     description: [
-      "Placeholder project. Describe the brand, the brief and the talent BeLit brought in.",
+      "Demonstration case study. A published version names the brand, the brief and the talent BeLit brought in.",
       "Follow with how the collaboration came together — the shoot, the content, the launch — and what it achieved, using only figures the brand has approved for publication.",
     ],
     hero: images.workCampaign,
@@ -29,10 +31,11 @@ export const projects: Project[] = [
     slug: "celebrity-collaboration",
     title: "Celebrity Collaboration",
     category: "Celebrity Collaborations",
+    client: "Brand × personality to be confirmed",
     year: pending,
-    summary: "A slot for a celebrity-led collaboration case study.",
+    summary: "When a personality and a brand share a story worth telling.",
     description: [
-      "Placeholder project. Introduce the personality and the partner brand, and why the pairing made sense.",
+      "Demonstration case study. A published version introduces the personality and the partner brand, and why the pairing made sense.",
       "Show how the idea moved from conversation to campaign, with approved imagery from the shoot or activation.",
     ],
     hero: images.workCelebrity,
@@ -43,10 +46,11 @@ export const projects: Project[] = [
     slug: "artist-project",
     title: "Artist Project",
     category: "Artist Projects",
+    client: "Artist to be confirmed",
     year: pending,
-    summary: "A slot for an artist development story.",
+    summary: "Shaping an artist's next chapter: direction, releases and stages.",
     description: [
-      "Placeholder project. Tell the story of an artist BeLit has supported — where they started, the direction set together and the opportunities that followed.",
+      "Demonstration case study. A published version tells the story of an artist BeLit has supported: where they started, the direction set together and the opportunities that followed.",
       "Releases, performances and milestones can be listed here once confirmed.",
     ],
     hero: images.workArtist,
@@ -57,10 +61,11 @@ export const projects: Project[] = [
     slug: "live-show",
     title: "Live Show",
     category: "Live Shows",
+    client: "Artists and venue to be confirmed",
     year: pending,
-    summary: "A slot for a live show or touring production.",
+    summary: "A night built around the artist, the room and the audience.",
     description: [
-      "Placeholder project. Name the show, the venue or city and the artists on the bill.",
+      "Demonstration case study. A published version names the show, the venue or city and the artists on the bill.",
       "Add production details and approved photographs from the night.",
     ],
     hero: images.workLive,
@@ -71,10 +76,11 @@ export const projects: Project[] = [
     slug: "concert",
     title: "Concert",
     category: "Concerts",
+    client: "Headliner to be confirmed",
     year: pending,
-    summary: "A slot for a concert BeLit produced or partnered on.",
+    summary: "Bringing an artist and their audience into the same moment.",
     description: [
-      "Placeholder project. Describe the concert, the performers and BeLit's role in bringing it together.",
+      "Demonstration case study. A published version describes the concert, the performers and BeLit's role in bringing it together.",
       "Add the approved gallery and, if available, a short highlight video.",
     ],
     hero: images.workConcert,
@@ -85,10 +91,11 @@ export const projects: Project[] = [
     slug: "special-experience",
     title: "Special Experience",
     category: "Special Experiences",
+    client: "Client to be confirmed",
     year: pending,
-    summary: "A slot for a private event or bespoke experience.",
+    summary: "Private performances and one-off moments, made personal.",
     description: [
-      "Placeholder project. Use this for private performances, artist appearances or one-off brand experiences.",
+      "Demonstration case study. A published version covers a private performance, an artist appearance or a one-off brand experience.",
       "Share only what the client is comfortable making public.",
     ],
     hero: images.workExperience,

@@ -62,4 +62,15 @@ export const images = {
   social06: img("social-06", 1000, 667, "A film projector casting a beam of light"),
   social07: img("social-07", 1000, 667, "Close-up of piano keys in warm light"),
   social08: img("social-08", 1000, 750, "A crowd under bright multicoloured festival lights"),
+
+  // Talent worlds (illustrative — not represented talent)
+  catActors: img("cat-actors", 1600, 1067, "A cinema audience watching a film in red velvet seats", "50% 60%"),
+  catCelebrities: img("cat-celebrities", 1600, 1067, "A microphone in front of a crowd at an event", "45% 40%"),
+  catCreators: img("cat-creators", 1600, 1067, "A video editing timeline on a monitor", "55% 50%"),
+
+  // Brand collaborations (illustrative campaign imagery)
+  collabStudio: img("collab-studio", 2000, 1125, "A photo studio set up with softbox lights and a white backdrop", "50% 45%"),
+  collabProduct: img("collab-product", 1400, 2100, "An unbranded glass bottle on a pedestal in soft window light", "50% 55%"),
+  collabCreator: img("collab-creator", 1400, 933, "A woman posing against a pink backdrop for a shoot", "50% 30%"),
+  collabFashion: img("collab-fashion", 1400, 933, "A woman in sunglasses carrying shopping bags for a fashion shoot", "60% 35%"),
 } satisfies Record<string, Img>;

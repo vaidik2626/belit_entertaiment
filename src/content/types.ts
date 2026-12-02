@@ -68,6 +68,8 @@ export type Project = {
   slug: string;
   title: string;
   category: ProjectCategory;
+  /** The brand or artist the project was for, e.g. "Brand name × Artist name". */
+  client: string;
   /** e.g. "2025". Use "Year to be confirmed" for placeholders. */
   year: string;
   summary: string;
@@ -77,4 +79,13 @@ export type Project = {
   video?: string;
   gallery: Img[];
   placeholder: boolean;
+};
+
+/** Editorial introduction to one area of talent (shown while no approved roster is published). */
+export type TalentWorld = {
+  category: TalentCategory;
+  /** One or two sentences, in BeLit's voice, about this kind of talent */
+  intro: string;
+  /** Illustrative image — not a photo of represented talent */
+  image: Img;
 };

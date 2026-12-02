@@ -9,9 +9,12 @@ const why = copy.why;
  */
 export function WhyBelit() {
   return (
-    <section aria-labelledby="why-title" className="relative overflow-hidden bg-charcoal py-[clamp(6rem,4rem+8vw,12rem)]">
+    <section id="why" aria-labelledby="why-title" className="relative overflow-hidden bg-charcoal py-[clamp(5rem,3rem+6vw,9.5rem)]">
       <div className="container-x">
-        <Lines id="why-title" lines={why.headline} className="t-h2 max-w-[18ch]" indent="pl-[0.6em]" />
+        <div className="grid gap-8 lg:grid-cols-12">
+          <p className="t-small text-ash lg:col-span-3">{why.label}</p>
+          <Lines id="why-title" lines={why.headline} className="t-h2 lg:col-span-9" indent="pl-[0.6em]" />
+        </div>
 
         <div className="mt-16 grid gap-px bg-bone/10 md:mt-24 lg:grid-cols-12">
           {/* The stage: one number under a single beam of light */}

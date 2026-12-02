@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
@@ -10,10 +9,18 @@ import { InstagramIcon } from "@/components/ui/InstagramIcon";
 import { Lines } from "@/components/ui/Lines";
 import { Photo } from "@/components/ui/Photo";
 import { PlaceholderTag } from "@/components/ui/PlaceholderTag";
-import { getTalent, talent } from "@/content/talent";
+import { SmartLink } from "@/components/ui/SmartLink";
+import { getTalent, roster } from "@/content/talent";
 
+/**
+ * Only approved profiles get pages. Cache Components needs at least one
+ * param at build time, so while the roster is empty a sentinel slug is
+ * returned — it resolves to a 404 like any unknown profile.
+ */
 export function generateStaticParams() {
-  return talent.map((t) => ({ slug: t.slug }));
+  return roster.length
+    ? roster.map((t) => ({ slug: t.slug }))
+    : [{ slug: "__no-profiles__" }];
 }
 
 export async function generateMetadata({
@@ -55,26 +62,24 @@ async function TalentDetail({
   const t = getTalent(slug);
   if (!t) notFound();
 
-  const more = talent.filter((x) => x.slug !== t.slug).slice(0, 4);
+  const more = roster.filter((x) => x.slug !== t.slug).slice(0, 4);
 
   return (
     <article className="pt-28 md:pt-32">
       <div className="container-x">
-        <Link
+        <SmartLink
           href="/#talent"
           className="link-line inline-flex items-center gap-2 pb-0.5 t-small text-bone/70 hover:text-bone"
         >
           <ArrowLeft size={14} aria-hidden="true" /> All talent
-        </Link>
+        </SmartLink>
       </div>
 
       <div className="container-x mt-10 grid gap-12 pb-[clamp(5rem,3rem+6vw,10rem)] lg:grid-cols-12 lg:gap-8">
         <div className="lg:col-span-5">
           <div className="lg:sticky lg:top-28">
-            <div
-              data-reveal="image"
-              className="relative aspect-[3/4] overflow-hidden bg-charcoal"
-            >
+            {/* Portrait is the page's main image: no reveal wipe, so it paints immediately */}
+            <div className="relative aspect-[3/4] overflow-hidden bg-charcoal">
               <Photo
                 image={{
                   ...t.image,
@@ -150,51 +155,55 @@ async function TalentDetail({
             data-reveal="fade"
             className="mt-14 flex flex-wrap items-center gap-4"
           >
-            <ButtonLink href="/#contact">Enquire About This Talent</ButtonLink>
+            <ButtonLink href="/#contact" inquiry="Brand Collaboration">
+              Enquire About This Talent
+            </ButtonLink>
           </div>
         </div>
       </div>
 
-      <section
-        aria-labelledby="more-talent"
-        className="border-t border-bone/10 py-16 md:py-24"
-      >
-        <div className="container-x">
-          <h2 id="more-talent" className="t-h3">
-            More talent
-          </h2>
-          <ul
-            data-reveal="stagger"
-            className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-4 md:gap-x-6"
-          >
-            {more.map((m) => (
-              <li key={m.slug} data-reveal-item>
-                <Link
-                  href={`/talent/${m.slug}`}
-                  data-cursor="View"
-                  className="group block"
-                >
-                  <div className="relative aspect-[3/4] overflow-hidden bg-charcoal">
-                    <Image
-                      src={m.image.src}
-                      alt=""
-                      fill
-                      sizes="(min-width: 768px) 23vw, 50vw"
-                      className="grade object-cover group-hover:scale-105"
-                      style={{ objectPosition: m.image.position }}
-                    />
-                    {m.placeholder && (
-                      <PlaceholderTag className="absolute left-2 top-2" />
-                    )}
-                  </div>
-                  <p className="mt-3 t-small text-champagne">{m.category}</p>
-                  <p className="font-serif text-xl">{m.name}</p>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
+      {more.length > 0 && (
+        <section
+          aria-labelledby="more-talent"
+          className="border-t border-bone/10 py-16 md:py-24"
+        >
+          <div className="container-x">
+            <h2 id="more-talent" className="t-h3">
+              More talent
+            </h2>
+            <ul
+              data-reveal="stagger"
+              className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-4 md:gap-x-6"
+            >
+              {more.map((m) => (
+                <li key={m.slug} data-reveal-item>
+                  <SmartLink
+                    href={`/talent/${m.slug}`}
+                    data-cursor="View"
+                    className="group block"
+                  >
+                    <div className="relative aspect-[3/4] overflow-hidden bg-charcoal">
+                      <Image
+                        src={m.image.src}
+                        alt=""
+                        fill
+                        sizes="(min-width: 768px) 23vw, 50vw"
+                        className="grade object-cover group-hover:scale-105"
+                        style={{ objectPosition: m.image.position }}
+                      />
+                      {m.placeholder && (
+                        <PlaceholderTag className="absolute left-2 top-2" />
+                      )}
+                    </div>
+                    <p className="mt-3 t-small text-champagne">{m.category}</p>
+                    <p className="font-serif text-xl">{m.name}</p>
+                  </SmartLink>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
       <ScrollEffects />
     </article>
   );

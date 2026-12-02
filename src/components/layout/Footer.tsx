@@ -16,7 +16,7 @@ export async function Footer() {
   const year = await currentYear();
 
   return (
-    <footer className="relative bg-ink">
+    <footer id="site-footer" className="relative bg-ink">
       <FooterMotion>
         <div className="container-x pt-[clamp(6rem,4rem+8vw,12rem)]">
           <div className="grid gap-10 lg:grid-cols-12 lg:items-end">

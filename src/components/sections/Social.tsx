@@ -27,10 +27,13 @@ const tiles = [
  */
 export function Social() {
   return (
-    <section aria-labelledby="social-title" className="relative bg-ink py-[clamp(6rem,4rem+8vw,12rem)]">
+    <section id="instagram" aria-labelledby="social-title" className="relative bg-ink py-[clamp(5rem,3rem+6vw,9.5rem)]">
       <div className="container-x">
         <div className="grid gap-10 lg:grid-cols-12 lg:items-end">
-          <Lines id="social-title" lines={social.headline} className="t-h2 lg:col-span-7" indent="pl-[0.6em]" />
+          <div className="lg:col-span-7">
+            <p className="t-small text-ash">{social.label}</p>
+            <Lines id="social-title" lines={social.headline} className="t-h2 mt-6" indent="pl-[0.6em]" />
+          </div>
           <div data-reveal="fade" className="flex flex-col items-start gap-6 lg:col-span-4 lg:col-start-9">
             <a
               href={site.instagram.url}

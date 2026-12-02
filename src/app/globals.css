@@ -19,6 +19,9 @@
   --breakpoint-3xl: 112rem;
 }
 
+/* Short, wide viewports (tablet width and up, under 760px tall) */
+@custom-variant short (@media (min-width: 768px) and (max-height: 760px));
+
 /* Type scale — modular, fluid between 375px and 1920px */
 @utility t-display {
   font-family: var(--font-serif);
@@ -26,6 +29,13 @@
   line-height: 0.92;
   letter-spacing: -0.035em;
   font-weight: 400;
+}
+/* Hero headline: sized by width AND height, so wide-but-short windows
+   (laptops, browsers with toolbars or devtools open) never overflow. */
+@utility t-hero {
+  /* width-based size, capped by available height (the fixed rows above and
+     below the headline take a larger share on short screens), never tiny */
+  font-size: max(2.75rem, min(clamp(3.25rem, 1.3rem + 7vw, 10rem), calc(22svh - 3.5rem)));
 }
 @utility t-h1 {
   font-family: var(--font-serif);

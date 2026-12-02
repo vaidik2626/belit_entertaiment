@@ -199,7 +199,7 @@ export function Hero() {
       ref={root}
       id="top"
       aria-labelledby="hero-title"
-      className="spotlight-host relative isolate h-[100svh] min-h-[620px] overflow-hidden bg-ink"
+      className="spotlight-host relative isolate flex min-h-[100svh] flex-col overflow-hidden bg-ink"
     >
       {/* Photography: a dim, desaturated base with a full-colour layer revealed by the spotlight.
           With a background film configured, the film plays under a moving vignette instead. */}
@@ -258,10 +258,11 @@ export function Hero() {
 
       <div
         data-hero-content
-        className="container-x relative flex h-full flex-col justify-end pb-8 pt-28 md:pb-10"
+        className="container-x relative flex flex-1 flex-col pb-8 pt-24 md:pb-10 lg:pt-28 short:pb-6 short:pt-20"
       >
-        <div data-hero className="absolute inset-x-0 top-24 lg:top-28">
-          <div className="container-x flex items-start justify-between gap-6 t-small text-bone/70">
+        {/* Top row sits in the normal flow, so the headline can never ride up over it */}
+        <div data-hero>
+          <div className="flex items-start justify-between gap-6 t-small text-bone/70">
             <p data-hero-fade className="flex items-center gap-2.5">
               <span
                 className="h-1.5 w-1.5 rounded-full bg-champagne shadow-[0_0_10px_2px_rgba(201,180,138,0.6)]"
@@ -275,7 +276,7 @@ export function Hero() {
           </div>
         </div>
 
-        <h1 id="hero-title" data-hero className="t-display">
+        <h1 id="hero-title" data-hero className="t-display t-hero mt-auto pt-10 short:pt-6">
           {hero.headline.map((line, i) => (
             <span key={line} className="line-mask block">
               <span className={`block ${lineIndent[i] ?? ""}`}>{line}</span>
@@ -286,12 +287,12 @@ export function Hero() {
         <div
           data-hero
           data-hero-rule
-          className="mt-8 h-px w-full bg-bone/15 md:mt-12"
+          className="mt-8 h-px w-full bg-bone/15 md:mt-12 short:md:mt-6"
         />
 
         <div
           data-hero
-          className="mt-6 grid gap-7 md:mt-8 md:grid-cols-12 md:items-end md:gap-8"
+          className="mt-6 grid gap-7 md:mt-8 md:grid-cols-12 md:items-end md:gap-8 short:md:mt-5"
         >
           <p
             data-hero-fade

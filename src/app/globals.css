@@ -1,26 +1,282 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* ───────────────────────── Design tokens ───────────────────────── */
+@theme {
+  --color-ink: #080808;
+  --color-charcoal: #151515;
+  --color-smoke: #262422;
+  --color-bone: #f4f1eb;
+  --color-ash: #929292;
+  --color-champagne: #c9b48a;
+  --color-champagne-deep: #8a7652;
+
+  --font-serif: var(--font-bodoni), "Bodoni 72", "Didot", Georgia, serif;
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-cine: cubic-bezier(0.76, 0, 0.24, 1);
+
+  --breakpoint-3xl: 112rem;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+/* Type scale — modular, fluid between 375px and 1920px */
+@utility t-display {
+  font-family: var(--font-serif);
+  font-size: clamp(3.25rem, 1.3rem + 7vw, 10rem);
+  line-height: 0.92;
+  letter-spacing: -0.035em;
+  font-weight: 400;
+}
+@utility t-h1 {
+  font-family: var(--font-serif);
+  font-size: clamp(2.75rem, 1.4rem + 5.6vw, 8rem);
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  font-weight: 400;
+}
+@utility t-h2 {
+  font-family: var(--font-serif);
+  font-size: clamp(2.375rem, 1.35rem + 4.3vw, 6.25rem);
+  line-height: 0.98;
+  letter-spacing: -0.028em;
+  font-weight: 400;
+}
+@utility t-h3 {
+  font-family: var(--font-serif);
+  font-size: clamp(1.75rem, 1.2rem + 2.2vw, 3.5rem);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  font-weight: 400;
+}
+@utility t-lead {
+  font-size: clamp(1.0625rem, 0.98rem + 0.35vw, 1.3125rem);
+  line-height: 1.6;
+  letter-spacing: -0.006em;
+}
+@utility t-small {
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  letter-spacing: 0.005em;
+}
+@utility container-x {
+  width: 100%;
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 0.5rem + 3.2vw, 4rem);
+  max-width: 120rem;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* ───────────────────────── Base ───────────────────────── */
+@layer base {
+  html {
+    background: var(--color-ink);
+    color-scheme: dark;
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    background: var(--color-ink);
+    color: var(--color-bone);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: clip;
+  }
+  .font-serif {
+    font-optical-sizing: auto;
+  }
+  ::selection {
+    background: var(--color-champagne);
+    color: var(--color-ink);
+  }
+  :focus-visible {
+    outline: 1px solid var(--color-champagne);
+    outline-offset: 4px;
+  }
+  html.is-locked,
+  html.is-locked body {
+    overflow: hidden;
+  }
+  img {
+    user-select: none;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Film grain — a single fixed layer, very faint, for a photographic finish */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  pointer-events: none;
+  opacity: 0.055;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* House photographic grade: unifies mixed sources into one warm, low-key series */
+.grade {
+  filter: saturate(0.7) contrast(1.06) brightness(0.9) sepia(0.1);
+  transition: filter 1.1s var(--ease-expo), transform 1.4s var(--ease-expo);
+}
+
+/* Masks for line reveals; padding keeps descenders from clipping */
+.line-mask {
+  overflow: clip;
+  padding-bottom: 0.1em;
+  margin-bottom: -0.1em;
+}
+
+/* ───────────────────────── Buttons ───────────────────────── */
+.btn {
+  --fill: var(--color-champagne);
+}
+.btn > :not(.btn-fill) {
+  position: relative;
+  z-index: 1;
+}
+.btn-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--fill);
+  transform: translateY(101%);
+  transition: transform 0.7s var(--ease-expo);
+}
+.btn-roll {
+  transition: transform 0.7s var(--ease-expo);
+}
+@media (hover: hover) {
+  .btn:hover .btn-fill {
+    transform: translateY(0);
+  }
+  .btn:hover .btn-roll {
+    transform: translateY(-100%);
+  }
+}
+.btn.border {
+  --fill: var(--color-bone);
+}
+.btn.border:hover {
+  color: var(--color-ink);
+}
+
+/* Underline that draws in from the left */
+.link-line {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 0% 1px;
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  transition: background-size 0.6s var(--ease-expo);
+}
+.link-line:hover,
+.link-line[aria-current="true"] {
+  background-size: 100% 1px;
+}
+
+/* ───────────────────────── Cursor ───────────────────────── */
+html.has-cursor,
+html.has-cursor * {
+  cursor: none;
+}
+html.has-cursor input,
+html.has-cursor textarea {
+  cursor: text;
+}
+.cursor-ring {
+  width: 2.25rem;
+  height: 2.25rem;
+  translate: -50% -50%;
+  border: 1px solid rgb(244 241 235 / 0.45);
+  transition:
+    width 0.5s var(--ease-expo),
+    height 0.5s var(--ease-expo),
+    background-color 0.5s var(--ease-expo),
+    border-color 0.5s var(--ease-expo);
+}
+.cursor-ring[data-state="hover"] {
+  width: 3.75rem;
+  height: 3.75rem;
+  border-color: var(--color-champagne);
+}
+.cursor-ring[data-state="label"] {
+  width: 5.75rem;
+  height: 5.75rem;
+  background: var(--color-bone);
+  border-color: transparent;
+}
+.cursor-label {
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.cursor-ring[data-state="label"] .cursor-label {
+  opacity: 1;
+}
+
+/* ───────────────────────── Hero spotlight ───────────────────────── */
+.spotlight-host {
+  --x: 58%;
+  --y: 40%;
+  --r: 42vmax;
+}
+.spotlight {
+  -webkit-mask-image: radial-gradient(circle var(--r) at var(--x) var(--y), #000 0%, rgb(0 0 0 / 0.82) 32%, transparent 100%);
+  mask-image: radial-gradient(circle var(--r) at var(--x) var(--y), #000 0%, rgb(0 0 0 / 0.82) 32%, transparent 100%);
+}
+
+/* Hero: the spotlight waits for the entrance (JS only, motion allowed). The
+   copy paints immediately underneath the preloader, which covers the page
+   until the entrance starts — so the largest text is painted at first paint. */
+@media (prefers-reduced-motion: no-preference) {
+  html.js [data-hero-lit] {
+    visibility: hidden;
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  html.js [data-hero-media] {
+    clip-path: inset(18% 22% 18% 22%);
+    transform: scale(1.28);
+  }
+}
+
+/* Hero scroll cue: a point of light travelling down a thin rail */
+@keyframes scroll-cue {
+  0% {
+    transform: translateY(-100%);
+  }
+  100% {
+    transform: translateY(200%);
+  }
+}
+.scroll-cue {
+  animation: scroll-cue 2.2s var(--ease-cine) infinite;
+}
+
+/* Marquee */
+@keyframes marquee {
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+.marquee-track {
+  animation: marquee 48s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track,
+  .scroll-cue {
+    animation: none;
+  }
+  .grade,
+  .btn-fill,
+  .btn-roll {
+    transition: none;
+  }
+}
+
+/* Hide number-input spinners and style autofill for dark fields */
+input:-webkit-autofill,
+textarea:-webkit-autofill {
+  -webkit-text-fill-color: var(--color-bone);
+  -webkit-box-shadow: 0 0 0 1000px var(--color-charcoal) inset;
+  transition: background-color 9999s;
 }
